@@ -1,7 +1,7 @@
 # Alpha Pacific Capital — Media Performance Dashboard
 
 Single-file dashboard for three Las Vegas apartment communities, built from the
-pulseMax report covering **19 August – 8 October 2026**.
+pulseMax report covering **19 August – 21 October 2026**.
 
 - **Camino Al Norte** — caminoalnorteapts.com
 - **The Onyx** — theonyxapartments.com
@@ -62,13 +62,14 @@ public, only `index-public.html` belongs in it.
 `scripts/parse_leads.py` reads columns A–E across three sheets. The layout varies
 both between sheets and within one sheet:
 
+The October export is uniform — `Date / First / Last / Email / Phone` on all
+three sheets. The September one was not, and the parser is built for that:
+
 | Sheet | Layout | Rows |
 |---|---|---|
-| Onyx | Date / First / Last / Email / Phone | 36 |
-| Onyx | Date / fb\|ig / First / Last / Email / Phone | 107 |
-| Camino Al Norte | Date / First / Last / Email / Phone | 4 |
-| Camino Al Norte | Date / fb\|ig / First / Last / Email — **no phone column** | 3 |
-| Elysian at St. Rose | Date / First / Last / Email / Phone | 2 |
+| Onyx (Sep export) | Date / First / Last / Email / Phone | 36 |
+| Onyx (Sep export) | Date / fb\|ig / First / Last / Email / Phone | 107 |
+| Camino (Sep export) | Date / fb\|ig / First / Last / Email — **no phone column** | 3 |
 
 Reading by position puts `fb` in the first-name column, and on the Camino form
 that has no phone column it prints "Just me" as a phone number. So the parser
@@ -91,10 +92,28 @@ by property:
 | | Export | Meta reports | |
 |---|---|---|---|
 | The Onyx | 143 (Aug 25 – Sep 30) | 155 | 12 missing |
-| Camino Al Norte | 7 (Oct 8 – 9) | 5 | 2 extra, both dated Oct 9 |
-| Elysian at St. Rose | 2 (Oct 8) | 4 | 2 missing |
+| Camino Al Norte | 13 (Oct 8 – 21) | 12 | 1 extra |
+| Elysian at St. Rose | 9 (Oct 8 – 20) | 17 | 8 missing |
 
-October reconciles exactly at account level: 9 in the export, 9 in the deck. The
+The export refreshed on 21 October now covers the same window as the report, and
+the layout is uniform across all three sheets — the platform column that shifted
+107 Onyx rows is gone, so every row is `Date / First / Last / Email / Phone`. The
+parser still locates fields by the email cell rather than by position, because
+the layout has changed twice already.
+
+A gap remains, and it is a real one rather than a window mismatch:
+
+| | Export | Meta reports | Missing |
+|---|---|---|---|
+| The Onyx | 150 | 162 | 12 |
+| Elysian at St. Rose | 9 | 17 | 8 |
+| Camino Al Norte | 13 | 12 | −1 (one extra) |
+| **Total** | **172** | **191** | **19** |
+
+Spread evenly across months (4 in August, 9 in September, 7 in October), which
+points to submissions that never reach the CRM rather than a cut-off date. Worth
+asking the Meta side. Nine Onyx rows repeat an email address, so 172 submissions
+are 163 distinct people. The
 Leads panel shows both figures side by side wherever the deck reports at that
 scope, and offers no comparison for a single property in a single month, because
 the deck does not report that. Seven Onyx rows repeat an email address, so 152
@@ -110,8 +129,8 @@ identical impressions, clicks and conversions — so counting it would double SE
 The deck carries a **Monthly Performance** table for each tactic, and those tables
 are the only month split in the report. They are account level: no tactic breaks a
 month out by property. They reconcile exactly to the flight totals —
-Display 40,911 + 120,533 + 8,356 = 169,800; Social 10,736 + 34,135 + 4,636 = 49,507;
-SEM 8,926 + 20,378 + 1,154 = 30,458.
+Display 40,911 + 120,533 + 41,770 = 203,214; Social 10,736 + 34,135 + 31,782 = 76,653;
+SEM 8,926 + 20,378 + 5,285 = 34,589. The parser asserts this every run.
 
 So on **All three** the period pills are exact, and on a property tab they are not:
 Delivery and Tactics fall back to the full flight and the page says so. The one
@@ -123,7 +142,7 @@ campaign, for The Onyx, so its monthly figures were that property's in full. Cam
 Al Norte launched 5 October and Elysian 6 October, so the monthly Social table now
 mixes all three and that shortcut has been removed from the template.
 
-The months are 13, 30 and 8 days long, so the totals are not comparable on their
+The months are 13, 30 and 21 days long, so the totals are not comparable on their
 own. The impressions tile shows a per-day rate and a per-day change against the
 month before.
 
