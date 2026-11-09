@@ -1,7 +1,7 @@
 # Alpha Pacific Capital — Media Performance Dashboard
 
 Single-file dashboard for three Las Vegas apartment communities, built from the
-pulseMax report covering **19 August – 21 October 2026**.
+pulseMax report covering **19 August – 31 October 2026**.
 
 - **Camino Al Norte** — caminoalnorteapts.com
 - **The Onyx** — theonyxapartments.com
@@ -11,8 +11,18 @@ Open `index.html` in a browser. No build step, no server, no dependencies.
 
 ## Rebuilding
 
+Drop the new files in `source-reports/` and run one thing:
+
 ```bash
-pip install python-pptx
+python3 update.py        # installs deps if needed, then runs all four parsers
+```
+
+Or double-click `Update dashboard.bat` (Windows) / `Update dashboard.command`
+(macOS). That is the path written up for Bree-Anna at Alpha Pacific.
+
+The steps underneath, if one needs running alone:
+
+```bash
 python3 scripts/parse.py           # deck -> data/model.json
 python3 scripts/parse_keywords.py  # Google Ads exports -> data/keywords.json
 python3 scripts/parse_leads.py     # Meta lead workbook -> data/leads.json
@@ -20,8 +30,21 @@ python3 scripts/build.py           # template + data -> index.html
 python3 scripts/build.py --public  # same page, roster removed -> index-public.html
 ```
 
-Drop a newer deck in `source-reports/` and re-run. Edit `scripts/template.html`,
-never `index.html` — the latter is generated.
+Edit `scripts/template.html`, never `index.html` — the latter is generated.
+
+### Nothing is date-coded any more
+
+The flight range used to be hardcoded in two places — `period`/`period_end` in
+`parse.py` and a `PERIODS` array in `template.html`, with a hand-counted day
+total per month. Both are now derived: `parse.py` finds the `08/19/2026-10/21/2026`
+range printed on nearly every slide, takes the most frequent one, and emits the
+month tabs (label, span, day count, clamped to the flight at both ends) into
+`model.json`. The template reads `D.periods`. A November report grows a November
+tab on its own; a flight crossing New Year is handled too.
+
+Both parsers also take the **newest** matching file in `source-reports/`
+regardless of name, so the deck and the lead export can be saved under whatever
+the platforms call them.
 
 ## How properties are separated
 
@@ -223,3 +246,48 @@ shown — say the word if that should come out too.
 
 **Meta is Onyx only.** The other two properties show no Social row because none ran,
 not because data is missing.
+
+## The keyword panel was silently empty
+
+`parse_keywords.py` pointed at `build/csv`, a folder from an earlier layout that
+no longer exists, and globbed `alpha_*_kws.tsv` while Google Ads saves the search
+keyword report as `.txt` in UTF-16. Two misses in the same line, so it wrote an
+empty `{}` without complaining and the keyword panel rendered blank. It now reads
+`source-reports/keyword-exports/`, accepts `.tsv`/`.txt`/`.csv`, and tries
+UTF-16 then UTF-8 before giving up with the file name in the message.
+
+The exports on hand cover **13 August – 9 September 2026**, not the flight, which
+is why the panel carries no period label.
+
+## The lead export is cut at the report's end date
+
+The Meta export runs to whenever it was downloaded; the media report ends earlier.
+Left alone, the roster covers a longer stretch than every other number on the page.
+
+`parse_leads.py` now reads `periodEnd` out of `data/model.json` (so `parse.py` must
+run first, which `update.py` does) and drops rows dated after it, carrying the count
+through as `heldBack` per property. The Leads panel shows it as a "Held back" tile
+beside the export count, naming the cut-off date, so the page does not look short
+against the raw spreadsheet.
+
+The 9 November export held back 19 rows: Onyx 4, Camino 10, Elysian 5.
+
+### Reconciliation, 19 Aug – 31 Oct
+
+Monthly tables sum to the flight total on all three channels, and the per-property
+attribution sums to the same figures:
+
+| Channel | Aug | Sep | Oct | Sum | Flight total |
+|---|---|---|---|---|---|
+| Social | 10,736 | 34,135 | 52,813 | 97,684 | 97,684 |
+| Display | 40,911 | 120,533 | 72,392 | 233,836 | 233,836 |
+| SEM | 8,926 | 20,378 | 8,982 | 38,286 | 38,286 |
+
+October also cross-checks against the October-only deck Lumina produced separately
+(kept at `source-reports/_other-periods/`), which reports exactly 52,813 / 72,392 /
+8,982 for the month. Two independently generated decks agreeing to the impression is
+the strongest check available here.
+
+Leads: 209 in the export against 229 Meta reports, a gap of 20 that is now purely a
+delivery gap rather than a date mismatch, since both cover 19 Aug – 31 Oct. Elysian
+is worst at 8 of 33 missing, Onyx 12 of 173, Camino matched.
