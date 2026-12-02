@@ -291,3 +291,103 @@ the strongest check available here.
 Leads: 209 in the export against 229 Meta reports, a gap of 20 that is now purely a
 delivery gap rather than a date mismatch, since both cover 19 Aug – 31 Oct. Elysian
 is worst at 8 of 33 missing, Onyx 12 of 173, Camino matched.
+
+## Audience panel (gender)
+
+Meta reports gender for the buy as a whole, for the whole flight — not per
+property, not per month — so the panel always shows flight figures and labels
+itself that way. It sits as its own section rather than inside the Social
+drawer, where it was previously two clicks deep and effectively invisible.
+
+**Age is deliberately not parsed and not shown.** Housing is a Fair Housing
+sensitive category; an age table on a client-facing dashboard invites exactly
+the targeting decision that is prohibited. Gender is shown because the client
+asked for it, with an on-page note that it describes delivery rather than a
+targeting setting — Meta's Special Ad Category removes age, gender and ZIP-code
+targeting for US housing, so the split is an auction outcome, not a lever.
+
+Colours are `#0893A8` teal and `#7E3F8F` plum, chosen to clear the palette
+checks (lightness band, chroma floor, CVD separation, normal-vision floor,
+contrast) against the white panel surface, and to avoid two traps: pink/blue
+gender coding, and the hues this page already spends on tactics.
+
+Reading, 19 Aug – 31 Oct: women take 53.8% of delivery and click more often
+(2.55% vs 2.00%); men who click submit the form more often (11.7% vs 9.0%).
+Net lead rate is 2.30 per thousand impressions for women against 2.34 for men —
+the same number for practical purposes.
+
+## Two bugs fixed in this pass
+
+- **"10-2026" in the Social "By month" table.** The month label was a chain of
+  `.replace("08-","Aug ")` calls with one entry per month anyone had got round
+  to adding, so any newer month printed its raw key. Replaced with a formatter
+  that works for any month.
+- **The page scrolled sideways on a phone.** Wide data tables pushed the whole
+  document instead of scrolling inside their panel. `tbl()` now wraps each table
+  in a `.dt-wrap` scroll container. Verified no horizontal page overflow at 390,
+  768 and 1440px.
+
+## Single-month decks: per-property month detail
+
+The flight deck's Monthly Performance tables are **account level** — no tactic in
+a pulseMax/Lumina deck breaks a month out by property. When Lumina also produces
+a deck for one month on its own, that deck's flight-level figures *are* that
+month's figures, per property.
+
+`scripts/merge_months.py` runs the same parser over every extra deck in
+`source-reports/` (plus `_other-periods/` and `_month-decks/`), and for any deck
+covering exactly one calendar month inside the flight, attaches the result as
+`properties[X].months[<key>]`. `update.py` runs it between `parse.py` and
+`build.py`.
+
+**It refuses a deck that disagrees.** A month deck is attached only if its
+account totals match the flight deck's monthly row for that month, to the
+impression. Two decks that disagree mean one is wrong, and silently showing
+either would be worse than showing neither — the mismatch is printed and the
+deck is skipped. Verified by deliberately perturbing a monthly figure: the merge
+correctly refused with `Social 52,813 vs 99,999`.
+
+On the page, `PP(pk)` returns the flight record or that month's stand-in, so
+channels, campaigns, creative, ad groups and keywords all follow the selected
+month. `monthScope()` reports `detail:true` and the amber "account level only"
+banner is replaced by a green one naming the property. Months with no such deck
+behave exactly as before.
+
+October, folded in from the October-only deck: Camino 47,158 impressions, Onyx
+45,068, Elysian 41,961 — summing to 134,187, which is the account monthly total
+to the impression.
+
+To add a month: drop the single-month deck in `source-reports/` beside the
+flight deck. Nothing else.
+
+## Aug 19 – Nov 30 build (2 Dec 2026)
+
+Four month tabs plus full flight. October and November both carry per-property
+detail from single-month decks; August and September remain account level.
+
+Reconciliation — monthly tables sum to the flight total on every channel, and
+each folded-in month's per-property figures sum to the account monthly row:
+
+| Channel | Aug | Sep | Oct | Nov | Sum | Flight |
+|---|---|---|---|---|---|---|
+| Social | 10,736 | 34,135 | 52,813 | 51,698 | 149,382 | 149,382 |
+| Display | 40,911 | 120,533 | 72,392 | 83,418 | 317,254 | 317,254 |
+| SEM | 8,926 | 20,378 | 8,982 | 10,498 | 48,784 | 48,784 |
+
+Leads: 276 in the export (Onyx 179, Camino 43, Elysian 54) against 297 Meta
+reports. 5 December rows held back by the Nov 30 cut-off.
+
+### Three more bugs fixed
+
+- **`deck_file()` picked the newest .pptx.** With a flight deck and a
+  single-month deck both in `source-reports/`, the month deck is usually newer,
+  so the whole dashboard would have silently collapsed to that one month. It now
+  picks the deck with the **widest** date range and prints which one it chose.
+  `read_slides(f)` was split out of `slides()` so any deck can be measured.
+- **The per-day change compared different scopes.** `t` is a single property's
+  month when a month deck is folded in, but the previous month always came from
+  `monthChan()`, which is account level. Elysian's November read
+  "▼ 63% a day vs Oct" when delivery had actually risen 18%. A property is now
+  compared only against its own previous month, and where that month has no
+  per-property detail no comparison is shown rather than a wrong one.
+- **The green banner crashed on "All three"**, assuming a single property name.

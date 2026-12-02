@@ -17,6 +17,7 @@ PY = sys.executable
 
 STEPS = [
     ("Reading the PowerPoint report", "parse.py"),
+    ("Folding in any single-month reports", "merge_months.py"),
     ("Reading the lead spreadsheet", "parse_leads.py"),
     ("Reading the keyword exports", "parse_keywords.py"),
     ("Building the dashboard", "build.py"),
